@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>חור שחור מנצנץ | גרסה לנייד 📱✨</title>
+    <style>
+        body { 
+            margin: 0; overflow: hidden; background: #000; 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            cursor: crosshair; touch-action: none; 
+        }
+        canvas { display: block; }
+        
+        /* תיבת הוראות חכמה */
+        .hud {
+            position: fixed;
+            bottom: 30px; /* בטלפון זה יהיה למטה כדי שלא יפריע לאצבע */
+            left: 50%;
+            transform: translateX(-50%);
+            color: #ffd700;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 12px 20px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 215, 0, 0.5);
+            pointer-events: none;
+            font-size: 14px;
+            z-index: 100;
+            text-align: center;
+            width: 80%;
+            max-width: 300px;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.5);
+        }
+
+        .home-btn-container {
+            position: fixed; top: 15px; right: 15px; z-index: 101;
+        }
+
+        .home-btn {
+            display: inline-block; padding: 10px 18px;
+            background-color: #ffd700; color: black;
+            border-radius: 50px; text-decoration: none;
+            font-weight: bold; font-size: 14px;
+            box-shadow: 0 4px 10px rgba(255, 215, 0, 0.4);
+        }
+
+        /* הסבר מהיר שנעלם */
+        #start-hint {
+            position: fixed;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            color: white; font-size: 18px;
+            text-shadow: 0 0 10px #ffd700;
+            pointer-events: none;
+            animation: fadeOut 4s forwards;
+            z-index: 99;
+        }
+
+        @keyframes fadeOut {
+            0% { opacity: 1; }
+            70% { opacity: 1; }
+            100% { opacity: 0; visibility: hidden; }
+        }
+
+        @media (min-width: 800px) {
+            .hud { bottom: auto; top: 80px; left: 20px; transform: none; width: auto; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="start-hint">הזזת אצבע/עכבר: שאיבת נצנצים 🕳️│
+	לחיצה ארוכה: פיצוץ! 💥</div>
+    <div class="home-btn-container">
+        <a href="https://sites.google.com/view/ultra-fun-home/%D7%91%D7%99%D7%AA" 
+           target="_blank" class="home-btn">🏠 חזרה לדף הבית</a>
+    </div>
+
+    
+
+    <canvas id="canvas"></canvas>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        const mouse = { x: -1000, y: -1000, pressed: false };
+        let touchTimer;
+
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.baseSize = Math.random() * 2 + 1;
+                this.size = this.baseSize;
+                const hue = Math.random() < 0.3 ? Math.random() * 30 + 40 : Math.random() * 60 + 180;
+                this.color = `hsl(${hue}, 100%, ${75 + Math.random() * 15}%)`;
+                this.vx = (Math.random() - 0.5) * 3;
+                this.vy = (Math.random() - 0.5) * 3;
+                this.blinkSpeed = Math.random() * 0.1 + 0.02;
+                this.blinkFactor = Math.random() * Math.PI;
+            }
+
+            update() {
+                const dx = mouse.x - this.x;
+                const dy = mouse.y - this.y;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+                const radius = Math.min(canvas.width, canvas.height) * 0.5;
+
+                if (distance < radius) {
+                    const force = (radius - distance) / radius;
+                    if (mouse.pressed) {
+                        this.vx -= dx * 0.12;
+                        this.vy -= dy * 0.12;
+                    } else {
+                        this.vx += dx * force * 0.02;
+                        this.vy += dy * force * 0.02;
+                    }
+                }
+
+                this.x += this.vx;
+                this.y += this.vy;
+                this.vx *= 0.98;
+                this.vy *= 0.98;
+                
+                // קירות
+                if (this.x <= 0 || this.x >= canvas.width) this.vx *= -0.8;
+                if (this.y <= 0 || this.y >= canvas.height) this.vy *= -0.8;
+
+                this.blinkFactor += this.blinkSpeed;
+                this.size = this.baseSize + Math.sin(this.blinkFactor) * 1;
+            }
+
+            draw() {
+                ctx.shadowBlur = this.baseSize * 4;
+                ctx.shadowColor = this.color;
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, Math.max(0.1, this.size), 0, Math.PI * 2);
+                ctx.fill();
+                ctx.shadowBlur = 0;
+            }
+        }
+
+        function init() {
+            particles = [];
+            const count = window.innerWidth < 600 ? 100 : 250;
+            for (let i = 0; i < count; i++) particles.push(new Particle());
+        }
+
+        function animate() {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.2)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => { p.update(); p.draw(); });
+            requestAnimationFrame(animate);
+        }
+
+        function handleStart(e) {
+            const pos = e.touches ? e.touches[0] : e;
+            mouse.x = pos.clientX;
+            mouse.y = pos.clientY;
+            if (e.touches) {
+                mouse.pressed = false; 
+                clearTimeout(touchTimer);
+                touchTimer = setTimeout(() => { mouse.pressed = true; }, 350);
+            } else { mouse.pressed = true; }
+        }
+
+        function handleMove(e) {
+            const pos = e.touches ? e.touches[0] : e;
+            mouse.x = pos.clientX;
+            mouse.y = pos.clientY;
+            if (e.touches) e.preventDefault();
+        }
+
+        function handleEnd() {
+            mouse.pressed = false;
+            clearTimeout(touchTimer);
+            if (window.innerWidth < 600) { mouse.x = -1000; mouse.y = -1000; }
+        }
+
+        window.addEventListener('mousedown', handleStart);
+        window.addEventListener('mousemove', handleMove);
+        window.addEventListener('mouseup', handleEnd);
+        window.addEventListener('touchstart', handleStart, { passive: false });
+        window.addEventListener('touchmove', handleMove, { passive: false });
+        window.addEventListener('touchend', handleEnd);
+
+        init();
+        animate();
+    </script>
+</body>
+</html>

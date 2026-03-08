@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>ULTRA.FUN-Future Experience</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Assistant:wght@300;500;800&display=swap');
+
+        :root {
+            --accent: #00f2ff;
+            --bg: #050505;
+        }
+
+        body {
+            margin: 0;
+            background-color: var(--bg);
+            color: white;
+            font-family: 'Assistant', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* רקע זז מאחורה */
+        .background-animate {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at 50% 50%, #1a1a2e 0%, #050505 100%);
+            z-index: -1;
+        }
+
+        header {
+            height: 40vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 5rem;
+            margin: 0;
+            letter-spacing: -2px;
+            background: linear-gradient(to right, #fff, #444);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: fadeIn 1.5s ease-out;
+        }
+
+        header p {
+            font-size: 1.2rem;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            margin-top: 10px;
+            opacity: 0.8;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 40px;
+            padding: 50px 20px;
+        }
+
+        .card {
+            position: relative;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 30px;
+            padding: 40px;
+            text-decoration: none;
+            color: white;
+            backdrop-filter: blur(10px);
+            transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+            overflow: hidden;
+        }
+
+        .card:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: var(--accent);
+            transform: translateY(-15px) scale(1.02);
+            box-shadow: 0 20px 50px rgba(0, 242, 255, 0.2);
+        }
+
+        .card::after {
+            content: "";
+            position: absolute;
+            top: -50%; left: -50%; width: 200%; height: 200%;
+            background: radial-gradient(circle, rgba(0, 242, 255, 0.1) 0%, transparent 70%);
+            opacity: 0;
+            transition: 0.5s;
+        }
+
+        .card:hover::after { opacity: 1; }
+
+        .card-icon { font-size: 4rem; margin-bottom: 20px; display: block; }
+        .card-title { font-size: 2rem; font-weight: 800; margin-bottom: 10px; }
+        .card-text { color: #888; line-height: 1.6; font-size: 1.1rem; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* פס התקדמות קטן למטה */
+        .footer-line {
+            width: 100px; height: 4px; background: var(--accent); margin: 50px auto; border-radius: 2px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="background-animate"></div>
+
+    <header>
+        <h1>ULTRA.FUN</h1>
+        <p>Future Experience</p>
+    </header>
+
+    <div class="container">
+        
+        <a href="https://sites.google.com/view/ultra-fun-physics/physics" class="card">
+            <span class="card-icon">🌀</span>
+            <div class="card-title">פיזיקה כאוטית</div>
+            <div class="card-text">אל תלחץ אם אתה מפחד מפיצוצים. מנוע פיזיקלי מלא בזמן אמת.</div>
+        </a>
+		
+<a href="https://sites.google.com/view/ultra-fun-circle/circle" class="card">
+    <span class="icon">⭕</span>
+    <h2>העיגול המושלם</h2>
+    <p>האם אתה מסוגל לצייר עיגול ב-100% דיוק? זה קשה משזה נראה.</p>
+</a>
+
+        <a href="https://sites.google.com/view/ultra-fun-spend-html/%D7%91%D7%96%D7%91%D7%95%D7%96-%D7%9B%D7%A1%D7%A3" class="card">
+            <span class="card-icon">💎</span>
+            <div class="card-title">אימפריית המיליארדים</div>
+            <div class="card-text">לבזבז כסף זה אמנות. יש לך 10,000,000,000,000$. תתחיל לעבוד</div>
+        </a>
+
+        <a href="https://sites.google.com/view/ultra-fun-draw/draw" class="card">
+            <span class="card-icon">🪄</span>
+            <div class="card-title">ציור נוזלי</div>
+            <div class="card-text">חווית ציור שמרגישה כמו משי. כולל אפקטים של תאורה.</div>
+        </a>
+		
+<a href="https://sites.google.com/view/ultra-fun-clicker/clicker" class="card">
+    <span class="icon">🖱️</span>
+    <h2>קליקר הגירויים</h2>
+    <p>כמה מהר אתה יכול ללחוץ? משחק ממכר עם אפקטים של צבע ופיצוצים.</p>
+</a>
+<a href="https://sites.google.com/view/ultra-fun-deep-sea/%D7%94%D7%99%D7%9D-%D7%94%D7%A2%D7%9E%D7%95%D7%A7" class="card">
+    <span class="icon">🌊️</span>
+    <h2>מעמקי הים</h2>
+    <p>כמה עמוק תצלול? גלה יצורים נדירים</p>
+</a>
+<a href="https://sites.google.com/view/ultra-fun-gold-rush/gold-rush" class="card">
+    <span class="card-icon">🪙</span>
+    <div class="card-title">מרדף הזהב</div>
+    <div class="card-text">האויב האדום רודף אחריך! אסוף מטבעות זהב כדי לנצח, אבל היזהר - הוא נהיה מהיר יותר בכל רגע.</div>
+</a>
+<a href="https://sites.google.com/view/ultra-fun-fireworks/fireworks" class="card">
+    <span class="card-icon">🎆</span>
+    <div class="card-title">קליקר הזיקוקים</div>
+    <div class="card-text">פוצץ את הזיקוקים לפני שהם נעלמים! ככל שתצליח יותר, הקצב יעלה. חוויה צבעונית וממכרת.</div>
+</a>
+    </div>
+
+    <div class="footer-line"></div>
+
+</body>
+</html>

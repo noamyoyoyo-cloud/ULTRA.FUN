@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>מנכ"ל העולם | הקבלה שלך 🧾</title>
+    <style>
+        :root {
+            --gold: #ffd700;
+            --money: #2ecc71;
+            --bg: #0f172a;
+        }
+
+        body {
+            margin: 0; background: var(--bg); color: white;
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            display: flex; flex-direction: column; align-items: center;
+        }
+
+        /* פס הכסף למעלה */
+        .header-money {
+            position: sticky; top: 0; width: 100%;
+            background: rgba(15, 23, 42, 0.95); backdrop-filter: blur(20px);
+            padding: 20px 0; text-align: center; border-bottom: 2px solid var(--money); z-index: 1000;
+        }
+
+        .balance {
+            font-size: 3rem; font-weight: 900; color: var(--money);
+            text-shadow: 0 0 20px rgba(46, 204, 113, 0.4);
+        }
+
+        /* גריד המוצרים */
+        .container {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px; max-width: 1200px; width: 90%; padding: 40px 0;
+        }
+
+        .item-card {
+            background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px; padding: 25px; text-align: center; transition: 0.3s;
+        }
+
+        .item-emoji { font-size: 50px; display: block; }
+        .item-name { font-size: 1.3rem; font-weight: bold; margin: 10px 0; }
+        .item-price { color: var(--gold); font-size: 1.1rem; margin-bottom: 15px; }
+
+        .controls { display: flex; justify-content: center; gap: 10px; align-items: center; }
+        button { padding: 8px 15px; border: none; border-radius: 10px; font-weight: bold; cursor: pointer; transition: 0.2s; }
+        .buy { background: var(--money); color: white; }
+        .sell { background: #ef4444; color: white; }
+        button:disabled { background: #334155; opacity: 0.3; cursor: not-allowed; }
+
+        /* הקבלה למטה */
+        #receipt-section {
+            width: 100%; max-width: 800px; background: white; color: black;
+            margin: 50px 0; padding: 40px; border-radius: 10px;
+            font-family: 'Courier New', Courier, monospace; box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        #receipt-section h2 { border-bottom: 3px solid #000; padding-bottom: 15px; text-align: center; margin-top: 0; }
+        .receipt-item { display: flex; justify-content: space-between; font-size: 1.1rem; padding: 10px 0; border-bottom: 1px dashed #ccc; }
+        .receipt-total { font-size: 1.5rem; font-weight: bold; border-top: 3px solid #000; margin-top: 20px; padding-top: 20px; display: flex; justify-content: space-between; }
+
+        .back-home { margin: 40px 0; background: white; color: black; padding: 15px 30px; border-radius: 50px; text-decoration: none; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <div class="header-money">
+        <div class="balance" id="balance">₪200,000,000,000</div>
+        <p>בזבז הכל!</p>
+    </div>
+
+    <div class="container" id="market"></div>
+
+    <div id="receipt-section">
+        <h2>חשבונית קנייה 🧾</h2>
+        <div id="receipt-list">
+            <p style="text-align:center; color: #888;">עדיין לא קנית משהו...</p>
+        </div>
+        <div class="receipt-total">
+            <span>סה"כ לתשלום:</span>
+            <span id="receipt-spent">₪0</span>
+        </div>
+    </div>
+
+<a href="https://sites.google.com/view/ultra-fun-home/%D7%91%D7%99%D7%AA" 
+   target="_blank" 
+   style="display: inline-block; padding: 12px 24px; background-color: #1a73e8; color: white; border-radius: 50px; text-decoration: none; font-family: sans-serif; font-weight: bold;">
+   🏠 חזרה לדף הבית
+</a>
+
+    <script>
+        const buySound = new Audio('https://assets.mixkit.co/active_storage/sfx/2013/2013-preview.mp3');
+        const sellSound = new Audio('https://assets.mixkit.co/active_storage/sfx/2017/2017-preview.mp3');
+        buySound.volume = 0.2; sellSound.volume = 0.2;
+
+        const items = [
+    { name: "מנת פלאפל", price: 25, emoji: "🧆" },
+    { name: "נעלי נייק נדירות", price: 1200, emoji: "👟" },
+    { name: "אייפון 17 פרו", price: 5500, emoji: "📱" },
+    { name: "חופשה ביפן", price: 50000, emoji: "🗾" },
+    { name: "טסלה מודל S", price: 450000, emoji: "🚗" },
+    { name: "דירה ברוטשילד", price: 12000000, emoji: "🏙️" },
+    { name: "מטוס קרב F-35", price: 350000000, emoji: "🛩️" },
+    { name: "יאכטת על", price: 600000000, emoji: "🛥️" },
+    { name: "קבוצת NBA", price: 12000000000, emoji: "🏀" },
+    { name: "שיגור טיל למאדים", price: 2500000000, emoji: "🚀" },
+    { name: "אי פרטי", price: 8000000000, emoji: "🏝️" },
+    { name: "לבנות פירמידה", price: 45000000000, emoji: "📐" },
+    { name: "צי של 100 מסוקים", price: 5000000000, emoji: "🚁" },
+    { name: "תחנת כוח גרעינית", price: 15000000000, emoji: "☢️" },
+    { name: "קניית רשת פייסבוק", price: 500000000000, emoji: "🌐" },
+    { name: "צבא רובוטים", price: 85000000000, emoji: "🤖" },
+    { name: "קניית מדינה קטנה", price: 120000000000, emoji: "🚩" },
+    { name: "בניית עיר חכמה", price: 300000000000, emoji: "🏙️" },
+    { name: "מושבה על הירח", price: 900000000000, emoji: "🌙" },
+    { name: "מכונת זמן", price: 100, emoji: "⏳" }
+];
+
+        let wallet = 10000000000000;
+        let inventory = {};
+
+        function init() {
+            const market = document.getElementById('market');
+            items.forEach((item, index) => {
+                inventory[index] = 0;
+                const card = document.createElement('div');
+                card.className = 'item-card';
+                card.innerHTML = `
+                    <span class="item-emoji">${item.emoji}</span>
+                    <div class="item-name">${item.name}</div>
+                    <div class="item-price">₪${item.price.toLocaleString()}</div>
+                    <div class="controls">
+                        <button class="sell" id="sell-${index}" onclick="sell(${index})">מכור</button>
+                        <span id="count-${index}">0</span>
+                        <button class="buy" id="buy-${index}" onclick="buy(${index})">קנה</button>
+                    </div>
+                `;
+                market.appendChild(card);
+            });
+            updateUI();
+        }
+
+        function buy(index) {
+            if (wallet >= items[index].price) {
+                wallet -= items[index].price;
+                inventory[index]++;
+                buySound.currentTime = 0; buySound.play();
+                updateUI();
+            }
+        }
+
+        function sell(index) {
+            if (inventory[index] > 0) {
+                wallet += items[index].price;
+                inventory[index]--;
+                sellSound.currentTime = 0; sellSound.play();
+                updateUI();
+            }
+        }
+
+        function updateUI() {
+            document.getElementById('balance').innerText = "₪" + wallet.toLocaleString();
+            let totalSpent = 0;
+            const receiptList = document.getElementById('receipt-list');
+            receiptList.innerHTML = '';
+            let hasItems = false;
+
+            items.forEach((item, index) => {
+                document.getElementById(`count-${index}`).innerText = inventory[index];
+                document.getElementById(`buy-${index}`).disabled = wallet < item.price;
+                document.getElementById(`sell-${index}`).disabled = inventory[index] <= 0;
+
+                if (inventory[index] > 0) {
+                    hasItems = true;
+                    totalSpent += item.price * inventory[index];
+                    const row = document.createElement('div');
+                    row.className = 'receipt-item';
+                    row.innerHTML = `<span>${item.name} x${inventory[index]}</span> <span>₪${(item.price * inventory[index]).toLocaleString()}</span>`;
+                    receiptList.appendChild(row);
+                }
+            });
+
+            if (!hasItems) {
+                receiptList.innerHTML = '<p style="text-align:center; color: #888;">עדיין לא קנית משהו...</p>';
+            }
+            document.getElementById('receipt-spent').innerText = "₪" + totalSpent.toLocaleString();
+        }
+
+        window.addEventListener('click', () => { /* Audio Unlock */ });
+        init();
+    </script>
+</body>
+</html>

@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ציור קסום ✨</title>
+    <style>
+        body { 
+            font-family: sans-serif; 
+            text-align: center; 
+            background: #f0f2f5; 
+            margin: 0; 
+            overflow: hidden;
+            touch-action: none; /* מונע גלילה לא רצויה בטלפון */
+        }
+        
+        .toolbar { 
+            padding: 10px; 
+            background: white; 
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1); 
+            display: flex; 
+            flex-wrap: wrap;
+            justify-content: center; 
+            gap: 10px; 
+            align-items: center;
+            position: relative;
+            z-index: 10;
+        }
+
+        canvas { 
+            background: white; 
+            cursor: crosshair; 
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1); 
+            border-radius: 15px; 
+            margin-top: 10px;
+            touch-action: none;
+        }
+
+        button { 
+            padding: 8px 15px; 
+            border: none; 
+            border-radius: 8px; 
+            cursor: pointer; 
+            font-weight: bold; 
+            transition: 0.2s; 
+        }
+
+        .btn-clear { background: #ff4757; color: white; }
+        
+        .home-btn {
+            display: inline-block; 
+            padding: 10px 20px; 
+            background-color: #1a73e8; 
+            color: white; 
+            border-radius: 50px; 
+            text-decoration: none; 
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        input[type="color"] { border: none; width: 35px; height: 35px; cursor: pointer; }
+        
+        .controls-group { display: flex; align-items: center; gap: 5px; }
+
+        @media (max-width: 600px) {
+            span { display: none; } /* מחביא את הטקסט בטלפונים קטנים כדי שיהיה מקום */
+        }
+    </style>
+</head>
+<body>
+
+    <div class="toolbar">
+        <a href="https://sites.google.com/view/ultra-fun-home/%D7%91%D7%99%D7%AA"  
+           target="_blank" class="home-btn">🏠 חזרה לדף הבית</a>
+        
+        <div class="controls-group">
+            <input type="color" id="colorPicker" value="#3498db">
+            <input type="range" id="sizePicker" min="1" max="50" value="5">
+        </div>
+
+        <button class="btn-clear" onclick="clearCanvas()">נקה לוח</button>
+        <span>צייר משהו מגניב! 🎨</span>
+    </div>
+
+    <canvas id="paintCanvas"></canvas>
+
+    <script>
+        const canvas = document.getElementById('paintCanvas');
+        const ctx = canvas.getContext('2d');
+        const colorPicker = document.getElementById('colorPicker');
+        const sizePicker = document.getElementById('sizePicker');
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth - 20;
+            canvas.height = window.innerHeight - 100;
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        let painting = false;
+
+        function getPosition(e) {
+            const rect = canvas.getBoundingClientRect();
+            // בודק אם זה אירוע מגע או עכבר
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            
+            return {
+                x: clientX - rect.left,
+                y: clientY - rect.top
+            };
+        }
+
+        function startPosition(e) {
+            painting = true;
+            draw(e);
+        }
+
+        function finishedPosition() {
+            painting = false;
+            ctx.beginPath();
+        }
+
+        function draw(e) {
+            if (!painting) return;
+            // מונע מהדפדפן לעשות פעולות אחרות בזמן ציור (כמו גלילה)
+            if (e.cancelable) e.preventDefault();
+
+            const pos = getPosition(e);
+
+            ctx.lineWidth = sizePicker.value;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.strokeStyle = colorPicker.value;
+
+            ctx.lineTo(pos.x, pos.y);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(pos.x, pos.y);
+        }
+
+        function clearCanvas() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+
+        // מאזיני עכבר
+        canvas.addEventListener('mousedown', startPosition);
+        canvas.addEventListener('mouseup', finishedPosition);
+        canvas.addEventListener('mousemove', draw);
+
+        // מאזיני מגע (טלפון)
+        canvas.addEventListener('touchstart', (e) => {
+            startPosition(e);
+        }, { passive: false });
+        
+        canvas.addEventListener('touchend', finishedPosition);
+        
+        canvas.addEventListener('touchmove', (e) => {
+            draw(e);
+        }, { passive: false });
+
+    </script>
+</body>
+</html>

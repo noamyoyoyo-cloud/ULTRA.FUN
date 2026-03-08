@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>אל מצולות התהום 🌊</title>
+    <style>
+        body {
+            margin: 0; padding: 0;
+            font-family: 'Segoe UI', sans-serif;
+            /* מעבר צבעים עמוק יותר עד 30,000 מטר */
+            background: linear-gradient(to bottom, 
+                #4facfe 0%, #1e3a8a 5%, #0a1128 15%, #020617 35%, #000 60%);
+            color: white;
+            min-height: 46000px; /* אורך דף מותאם ל-30,000 מטר */
+        }
+
+        #depth-gauge {
+            position: fixed; right: 20px; top: 50%;
+            transform: translateY(-50%); background: rgba(0, 0, 0, 0.8);
+            padding: 15px 25px; border-radius: 40px; border: 2px solid #4facfe;
+            font-size: 1.4rem; font-weight: bold; z-index: 1000;
+            box-shadow: 0 0 15px rgba(79, 172, 254, 0.4);
+        }
+
+        .ocean-content { position: relative; width: 100%; }
+
+        .creature {
+            position: absolute; left: 50%; transform: translateX(-50%);
+            text-align: center; width: 85%;
+        }
+
+        .creature-emoji { font-size: 90px; display: block; filter: drop-shadow(0 0 20px rgba(255,255,255,0.5)); }
+        .creature-name { font-size: 2.5rem; font-weight: bold; color: #4facfe; margin: 5px 0; }
+        .creature-info { font-size: 1.3rem; opacity: 0.8; max-width: 600px; margin: 0 auto; line-height: 1.6; }
+        .depth-label { font-size: 1.1rem; color: #ffd700; margin-top: 10px; font-weight: bold; letter-spacing: 1px; }
+
+        .back-home {
+            position: fixed; top: 20px; left: 20px;
+            background: white; color: black; padding: 12px 25px;
+            border-radius: 50px; text-decoration: none; font-weight: bold; z-index: 1001;
+            transition: 0.3s;
+        }
+        .back-home:hover { transform: scale(1.1); background: #f0f0f0; }
+    </style>
+</head>
+<body>
+
+    <a href="https://sites.google.com/view/ultra-fun-home/%D7%91%D7%99%D7%AA" 
+   target="_blank" 
+   style="display: inline-block; padding: 12px 24px; background-color: #1a73e8; color: white; border-radius: 50px; text-decoration: none; font-family: sans-serif; font-weight: bold;">
+   🏠 חזרה לדף הבית
+</a>
+
+    <div id="depth-gauge">
+        עומק: <span id="meters">0</span> מ'
+    </div>
+
+    <div class="ocean-content" id="ocean"></div>
+<div class="ocean-content" id="ocean"></div>
+
+    <div id="final-footer">
+        <h1 class="footer-title">The Deep Sea</h1>
+        <p>Made with ❤️ by <strong>bugo</strong></p>
+        <p style="font-size: 0.9rem; opacity: 0.7; max-width: 500px; margin: 20px auto;">
+            אם אהבתם אז <strong>שתפו</strong>
+        </p>
+        
+        <div class="footer-buttons">
+            <a href="https://sites.google.com/view/ultra-fun-home/%D7%91%D7%99%D7%AA" 
+   target="_blank" 
+   style="display: inline-block; padding: 12px 24px; background-color: #1a73e8; color: white; border-radius: 50px; text-decoration: none; font-family: sans-serif; font-weight: bold;">
+   🏠 חזרה לדף הבית
+</a>
+        </div>
+    </div>
+
+    <style>
+        /* עיצוב דף הסיום */
+        #final-footer {
+            position: absolute;
+            top: 45500px; /* ממוקם בדיוק אחרי החיה האחרונה */
+            left: 50%;
+            transform: translateX(-50%);
+            text-align: center;
+            width: 100%;
+            padding: 100px 0;
+            background: black;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .footer-title {
+            font-size: 4rem;
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+        }
+
+        .footer-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .footer-btn {
+            background: white;
+            color: black;
+            padding: 12px 25px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .footer-btn:hover {
+            background: #ddd;
+            transform: translateY(-3px);
+        }
+    </style>
+
+    <script>
+        // ... (השאר את ה-creatures וה-initOcean שהיו לנו קודם)
+        
+        // וודא שערך ה-top של ה-footer מתאים לאורך הדף שלך
+        const finalDepthPixels = 30000 * 1.5; 
+        document.getElementById('final-footer').style.top = (finalDepthPixels + 500) + "px";
+    </script>
+    <script>
+        const creatures = [
+            { name: "דג ליצן", depth: 20, emoji: "🐠", info: "חי במושבות קטנות בתוך שושנות ים צבעוניות." },
+            { name: "צב ים חום", depth: 300, emoji: "🐢", info: "מסוגל לנדוד לאורך אוקיינוסים שלמים." },
+            { name: "כריש לבן", depth: 900, emoji: "🦈", info: "טורף העל המפורסם ביותר בעולם המים." },
+            { name: "לווייתן כחול", depth: 2000, emoji: "🐋", info: "החיה הגדולה ביותר הידועה למדע, ליבו לבדו שוקל כמו פיל." },
+            { name: "תמנון ענק", depth: 4000, emoji: "🐙", info: "בעל יכולת הסוואה מדהימה ופתרון בעיות מורכבות." },
+            { name: "דג החכה", depth: 6500, emoji: "🏮", info: "מפתה את טרפו בעזרת אור זרחני בחושך המוחלט." },
+            { name: "דג הבועה", depth: 9000, emoji: "🫠", info: "חי בלחץ אדיר שגורם לו להיראות כך מחוץ למים." },
+            { name: "תהום מריאנה", depth: 11000, emoji: "🕳️", info: "הנקודה העמוקה ביותר על פני כדור הארץ." },
+            { name: "דיונון עצום", depth: 14000, emoji: "🦑", info: "דיונונים אלו נלחמים בלווייתנים בקרבות לחיים ולמוות." },
+            { name: "שברי ספינה עתיקה", depth: 17500, emoji: "🚢", info: "שרידים של ספינה שטבעה לפני מאות שנים ונותרה קפואה בזמן." },
+            { name: "מדוזת רפאים", depth: 21000, emoji: "👾", info: "מדוזה ענקית שנתפסה בעדשת המצלמה רק פעמים בודדות." },
+            { name: "הקראקן", depth: 25000, emoji: "🐲", info: "מפלצת הים מהמיתולוגיה ששומרת על אוצרות המצולות." },
+            { name: "שלד דרקון ים", depth: 28000, emoji: "🦴", info: "שרידים של יצורים שחיו כאן לפני עידן הדינוזאורים." },
+            { name: "הליבה הקפואה", depth: 30480, emoji: "💎", info: "הגעת לסוף. כאן נמצאת הנשמה של האוקיינוס." }
+        ];
+
+        function initOcean() {
+            const ocean = document.getElementById('ocean');
+            creatures.forEach(c => {
+                const div = document.createElement('div');
+                div.className = 'creature';
+                // ריווח של 1.5 פיקסלים למטר
+                div.style.top = (c.depth * 1.5) + "px"; 
+                div.innerHTML = `
+                    <span class="creature-emoji">${c.emoji}</span>
+                    <div class="creature-name">${c.name}</div>
+                    <div class="creature-info">${c.info}</div>
+                    <div class="depth-label">${c.depth.toLocaleString()} מטרים</div>
+                `;
+                ocean.appendChild(div);
+            });
+        }
+
+        window.onscroll = function() {
+            const scrollPos = window.scrollY;
+            const depth = Math.floor(scrollPos / 1.5);
+            document.getElementById('meters').innerText = Math.max(0, depth).toLocaleString();
+
+            // עדכון צבע המד ב-3 שלבים
+            const gauge = document.getElementById('depth-gauge');
+            if (depth > 20000) gauge.style.borderColor = "#ff4757"; // אדום תהום
+            else if (depth > 10000) gauge.style.borderColor = "#ffa502"; // כתום עמוק
+            else gauge.style.borderColor = "#4facfe"; // תכלת שטח
+        };
+
+        initOcean();
+		
+    </script>
+</body>
+</html>

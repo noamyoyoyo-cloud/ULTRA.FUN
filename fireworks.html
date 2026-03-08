@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>קליקר הזיקוקים🎆 | ULTRA.FUN</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Assistant:wght@300;500;800&display=swap');
+        body { margin: 0; overflow: hidden; background: #000; font-family: 'Assistant', sans-serif; touch-action: none; color: white; }
+        canvas { display: block; }
+        
+        .ui-container { position: fixed; top: 20px; left: 20px; display: none; flex-direction: column; gap: 5px; pointer-events: none; z-index: 10; }
+        .ui-item { font-size: 24px; font-weight: 800; color: #00f2ff; text-shadow: 0 0 10px rgba(0, 242, 255, 0.5); }
+        
+        #nav-header { position: fixed; top: 15px; right: 15px; z-index: 100; display: flex; gap: 10px; }
+        .btn-style { padding: 10px 20px; background: rgba(255,255,255,0.1); color: white; border-radius: 50px; text-decoration: none; font-weight: bold; border: 1px solid rgba(255,255,255,0.2); backdrop-filter: blur(5px); cursor: pointer; }
+        
+        #game-over, #leaderboard-screen { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: rgba(10, 10, 10, 0.98); padding: 30px; border-radius: 30px; border: 2px solid #00f2ff; text-align: center; display: none; z-index: 600; width: 85%; max-width: 400px; box-shadow: 0 0 50px rgba(0, 242, 255, 0.3); backdrop-filter: blur(10px); }
+        
+        input { background: rgba(255,255,255,0.1); border: 1px solid #00f2ff; padding: 12px; color: white; border-radius: 10px; width: 80%; margin: 10px 0; font-family: inherit; text-align: center; font-size: 18px; outline: none; transition: 0.3s; }
+        input:focus { border-color: #ffd700; background: rgba(255, 215, 0, 0.05); }
+        
+        .leaderboard-list { text-align: right; margin: 20px 0; max-height: 250px; overflow-y: auto; }
+        .score-entry { display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.05); margin-bottom: 8px; padding: 10px 15px; border-radius: 12px; border-right: 4px solid #00f2ff; }
+        .rank-1 { border-right-color: #ffd700; background: rgba(255, 215, 0, 0.1); font-weight: bold; }
+        
+        button { background: #00f2ff; color: black; border: none; padding: 12px 25px; font-size: 18px; font-weight: bold; border-radius: 50px; cursor: pointer; margin: 5px; transition: 0.2s; }
+        button:hover { transform: scale(1.05); filter: brightness(1.1); }
+        button:disabled { background: #555; cursor: not-allowed; }
+
+        #youtube-player { position: absolute; visibility: hidden; pointer-events: none; }
+    </style>
+</head>
+<body>
+
+<div id="youtube-player"></div>
+
+<div id="start-screen" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: radial-gradient(circle, #1a1a1a 0%, #000 100%); display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 500;">
+    <h1 style="color: #00f2ff; font-size: 48px; margin-bottom: 10px; text-shadow: 0 0 20px #00f2ff;">קליקר הזיקוקים🎆</h1>
+    <p style="color: white; font-size: 20px; margin-bottom: 30px; opacity: 0.8;">פוצץ כמה שיותר זיקוקים ב-30 שניות!</p>
+    <div style="display: flex; gap: 10px;">
+        <button onclick="startGame()" style="padding: 18px 40px; font-size: 28px;">התחל משחק ✨</button>
+        <button onclick="showLeaderboard()" style="background: transparent; color: #ffd700; border: 2px solid #ffd700;">אלופי העולם 🏆</button>
+    </div>
+</div>
+
+<div id="game-ui" class="ui-container">
+    <div class="ui-item">SCORE: <span id="score">0</span></div>
+    <div class="ui-item" style="color: #ff4757;">TIME: <span id="timer">30</span>s</div>
+</div>
+
+<div id="nav-header">
+    <a href="https://sites.google.com/view/ultra-fun-home/%D7%91%D7%99%D7%AA" class="btn-style">🏠 חזרה</a>
+</div>
+
+<div id="game-over">
+    <h1 style="color: #00f2ff; margin: 0;">המשחק נגמר!</h1>
+    <p id="final-msg" style="font-size: 22px; margin: 15px 0;"></p>
+    <div id="name-input-section">
+        <input type="text" id="player-name" placeholder="הכנס שם ללוח העולמי..." maxlength="15">
+        <br>
+        <button id="save-btn" onclick="saveScore()">שמור תוצאה ✅</button>
+    </div>
+    <button onclick="location.reload()" style="background: #444; color: white; font-size: 14px; margin-top: 10px;">סגור</button>
+</div>
+
+<div id="leaderboard-screen">
+    <h2 style="color: #ffd700;">אלופי העולם 🌍</h2>
+    <div id="scores-list" class="leaderboard-list">טוען נתונים...</div>
+    <div style="margin-top: 10px; padding-top: 10px; border-top: 1px solid #333;">
+        <input type="password" id="admin-pass" placeholder="קוד מנהל לאיפוס" style="width: 50%; font-size: 14px;">
+        <button onclick="handleClear()" style="background: transparent; color: #ff4757; border: 1px solid #ff4757; font-size: 12px; padding: 5px 10px;">איפוס</button>
+    </div>
+    <button onclick="location.reload()" style="margin-top: 15px;">חזרה</button>
+</div>
+
+<canvas id="canvas"></canvas>
+
+<script src="https://www.youtube.com/iframe_api"></script>
+
+<script>
+    // --- הגדרות ה-API שלך (מעודכן) ---
+    const BIN_ID = '69ad7f4243b1c97be9c11efb'; 
+    const API_KEY = '$2a$10$LsahrSngIhPWs7hQ6XIoEeAZDeaFhHG.yVPtB45BWGzQuccQkIV3e'; 
+
+    async function fetchScores() {
+        try {
+            const res = await fetch(`https://api.jsonbin.io/v3/b/${BIN_ID}/latest`, {
+                headers: { 'X-Master-Key': API_KEY, 'X-Bin-Meta': false }
+            });
+            const data = await res.json();
+            // אם ה-Bin מכיל את האובייקט {"scores": []}, נשלוף את המערך
+            return data.scores || (Array.isArray(data) ? data : []);
+        } catch (e) { return []; }
+    }
+
+    async function pushScores(data) {
+        try {
+            await fetch(`https://api.jsonbin.io/v3/b/${BIN_ID}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json', 'X-Master-Key': API_KEY },
+                body: JSON.stringify({ scores: data })
+            });
+        } catch (e) { console.error(e); }
+    }
+
+    // --- לוגיקת משחק ---
+    let player, isPlayerReady = false;
+    function onYouTubeIframeAPIReady() {
+        player = new YT.Player('youtube-player', {
+            height: '0', width: '0', videoId: 'nLXTUrooEu0',
+            playerVars: { 'autoplay': 0, 'loop': 1, 'playlist': 'nLXTUrooEu0' },
+            events: { 'onReady': () => { isPlayerReady = true; } }
+        });
+    }
+
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    let score = 0, timeLeft = 30, gameActive = false, rockets = [], particles = [], timerInterval;
+
+    function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+    window.addEventListener('resize', resize); resize();
+
+    function startGame() {
+        score = 0; timeLeft = 30; gameActive = true; rockets = []; particles = [];
+        document.getElementById('start-screen').style.display = 'none';
+        document.getElementById('game-ui').style.display = 'flex';
+        document.getElementById('nav-header').style.display = 'none';
+        if (isPlayerReady) { player.setPlaybackRate(1); player.seekTo(0); player.playVideo(); }
+        
+        timerInterval = setInterval(() => {
+            timeLeft--;
+            document.getElementById('timer').innerText = timeLeft;
+            if (timeLeft <= 0) endGame();
+            if (timeLeft === 10 && isPlayerReady) player.setPlaybackRate(1.5);
+        }, 1000);
+        animate();
+    }
+
+    function animate() {
+        if (!gameActive) return;
+        ctx.fillStyle = `rgba(0, 0, 0, ${0.15 + (score * 0.005)})`;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // כיתוב משתנה
+        ctx.save();
+        ctx.textAlign = "center"; ctx.font = "bold 32px Assistant"; ctx.shadowBlur = 15;
+        if (score > 45) { ctx.fillStyle = "#ff0000"; ctx.shadowColor = "#ff0000"; ctx.fillText("אתה משוגע🤯", canvas.width / 2, 100); }
+        else if (score >= 32) { ctx.fillStyle = "#ff00ff"; ctx.shadowColor = "#ff00ff"; ctx.fillText("מאסטר הזיקוקים! 👑", canvas.width / 2, 100); }
+        else if (score > 16) { ctx.fillStyle = "#ffd700"; ctx.shadowColor = "#ffd700"; ctx.fillText("טירוף! ✨", canvas.width / 2, 100); }
+        else if (score > 3) { ctx.fillStyle = "#00f2ff"; ctx.shadowColor = "#00f2ff"; ctx.fillText("יופי של קצב! 🔥", canvas.width / 2, 100); }
+        else { ctx.fillStyle = "#ffffff"; ctx.fillText("פוצץ כמה שיותר! 💫", canvas.width / 2, 100); }
+        ctx.restore();
+
+        if (Math.random() < 0.06 + (score * 0.001)) rockets.push(new Rocket());
+        rockets.forEach((r, i) => { r.update(); r.draw(); if(r.y < -20) rockets.splice(i,1); });
+        particles.forEach((p, i) => { p.update(); p.draw(); if(p.alpha <= 0) particles.splice(i,1); });
+        requestAnimationFrame(animate);
+    }
+
+    class Particle {
+        constructor(x, y, color) {
+            this.x = x; this.y = y; this.color = color;
+            this.velocity = { x: (Math.random()-0.5)*12, y: (Math.random()-0.5)*12 };
+            this.alpha = 1; this.gravity = 0.15;
+        }
+        draw() {
+            ctx.save(); ctx.globalAlpha = this.alpha; ctx.fillStyle = this.color;
+            ctx.beginPath(); ctx.arc(this.x, this.y, 2.5, 0, Math.PI*2); ctx.fill(); ctx.restore();
+        }
+        update() { this.x += this.velocity.x; this.y += this.velocity.y; this.velocity.y += this.gravity; this.alpha -= 0.015; }
+    }
+
+    class Rocket {
+        constructor() {
+            this.x = Math.random() * canvas.width; this.y = canvas.height;
+            this.color = `hsl(${Math.random()*360}, 100%, 65%)`;
+            this.velocity = { x: (Math.random()-0.5)*4, y: -Math.random()*3 - 5 };
+        }
+        draw() { ctx.fillStyle = this.color; ctx.beginPath(); ctx.arc(this.x, this.y, 5, 0, Math.PI*2); ctx.fill(); }
+        update() { this.x += this.velocity.x; this.y += this.velocity.y; }
+        explode() { for(let i=0; i<40; i++) particles.push(new Particle(this.x, this.y, this.color)); }
+    }
+
+    function checkHit(e) {
+        if (!gameActive) return;
+        const pos = e.touches ? e.touches[0] : e;
+        rockets.forEach((r, i) => {
+            if (Math.hypot(pos.clientX - r.x, pos.clientY - r.y) < 60) {
+                r.explode(); rockets.splice(i, 1); score++;
+                document.getElementById('score').innerText = score;
+            }
+        });
+    }
+
+    function endGame() {
+        gameActive = false; clearInterval(timerInterval);
+        if (isPlayerReady) player.pauseVideo();
+        document.getElementById('final-msg').innerText = "פוצצת " + score + " זיקוקים!";
+        document.getElementById('game-over').style.display = 'block';
+        document.getElementById('game-ui').style.display = 'none';
+    }
+
+    async function saveScore() {
+        const btn = document.getElementById('save-btn');
+        const name = document.getElementById('player-name').value.trim() || "אנונימי";
+        btn.disabled = true; btn.innerText = "שומר בענן...";
+        
+        let lb = await fetchScores();
+        lb.push({ name, score });
+        lb.sort((a, b) => b.score - a.score);
+        await pushScores(lb.slice(0, 10));
+        
+        showLeaderboard();
+    }
+
+    async function showLeaderboard() {
+        document.getElementById('start-screen').style.display = 'none';
+        document.getElementById('game-over').style.display = 'none';
+        document.getElementById('leaderboard-screen').style.display = 'block';
+        const list = document.getElementById('scores-list');
+        list.innerHTML = "טוען מהענן... ☁️";
+        
+        const lb = await fetchScores();
+        list.innerHTML = lb.map((s, i) => `
+            <div class="score-entry ${i===0?'rank-1':''}">
+                <span>${i+1}. ${s.name}</span>
+                <span>${s.score}</span>
+            </div>
+        `).join('') || "אין תוצאות עדיין";
+    }
+
+    async function handleClear() {
+        if (document.getElementById('admin-pass').value === "נועם הגאון") {
+            await pushScores([]);
+            showLeaderboard();
+        } else { alert("קוד שגוי!"); }
+    }
+
+    window.addEventListener('mousedown', checkHit);
+    window.addEventListener('touchstart', (e) => { checkHit(e); if(gameActive) e.preventDefault(); }, {passive: false});
+</script>
+</body>
+</html>

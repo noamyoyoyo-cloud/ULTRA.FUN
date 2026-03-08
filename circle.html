@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>אתגר העיגול | שיא חדש! 🏆</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@900&display=swap');
+
+        body {
+            margin: 0; background: #000; color: white;
+            font-family: 'Montserrat', sans-serif; overflow: hidden;
+            display: flex; align-items: center; justify-content: center; height: 100vh;
+            /* מונע גלילה ופעולות ברירת מחדל של מגע בטלפון */
+            touch-action: none;
+        }
+
+        #new-record-msg {
+            position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0);
+            font-size: 5rem; color: #ffd700; text-shadow: 0 0 30px #ffd700;
+            z-index: 1000; pointer-events: none; transition: 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            white-space: nowrap;
+        }
+
+        @media (max-width: 600px) {
+            #new-record-msg { font-size: 3rem; }
+            #record-box { right: 20px !important; top: 80px !important; }
+            .score-display { font-size: 4rem !important; }
+        }
+
+        .show-msg { transform: translate(-50%, -50%) scale(1) !important; opacity: 1; }
+
+        #record-box {
+            position: fixed; top: 20px; right: 230px;
+            background: rgba(255, 215, 0, 0.1);
+            padding: 10px 20px; border-radius: 15px;
+            border: 2px solid #ffd700; text-align: center;
+            z-index: 100;
+        }
+
+        .record-label { font-size: 0.7rem; color: #ffd700; display: block; }
+        .record-val { font-size: 1.8rem; font-weight: 900; color: #fff; }
+
+        .home-btn-container {
+            position: fixed; top: 20px; right: 20px; z-index: 101;
+        }
+
+        .home-btn {
+            display: inline-block; padding: 12px 24px;
+            background-color: #1a73e8; color: white;
+            border-radius: 50px; text-decoration: none;
+            font-family: sans-serif; font-weight: bold; font-size: 14px;
+            box-shadow: 0 4px 15px rgba(26, 115, 232, 0.4);
+            white-space: nowrap;
+        }
+
+        #ui { position: absolute; pointer-events: none; z-index: 10; }
+        .score-display { font-size: 6rem; font-weight: 900; opacity: 0.7; }
+
+        canvas { position: absolute; top: 0; left: 0; cursor: crosshair; touch-action: none; }
+    </style>
+</head>
+<body>
+
+    <div id="new-record-msg">שיא חדש! 🏆</div>
+
+    <div class="home-btn-container">
+        <a href="https://sites.google.com/view/ultra-fun-home/%D7%91%D7%99%D7%AA"  
+           target="_blank" 
+           class="home-btn">🏠 חזרה לדף הבית</a>
+    </div>
+
+    <div id="record-box">
+        <span class="record-label">שיא אישי</span>
+        <span id="hs-val" class="record-val">0.0%</span>
+    </div>
+
+    <div id="ui">
+        <h1 class="score-display" id="score">0.0%</h1>
+    </div>
+
+    <canvas id="canvas"></canvas>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        const scoreEl = document.getElementById('score');
+        const hsEl = document.getElementById('hs-val');
+        const newRecordMsg = document.getElementById('new-record-msg');
+
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            center.x = canvas.width / 2;
+            center.y = canvas.height / 2;
+        }
+
+        const center = { x: 0, y: 0 };
+        resize();
+
+        let points = [];
+        let drawing = false;
+        let currentRecord = localStorage.getItem('MY_ULTIMATE_RECORD') || 0;
+        hsEl.innerText = parseFloat(currentRecord).toFixed(1) + "%";
+
+        function getScore() {
+            if (points.length < 20) return 0;
+            const dists = points.map(p => Math.sqrt((p.x - center.x)**2 + (p.y - center.y)**2));
+            const avg = dists.reduce((a, b) => a + b) / dists.length;
+            if (avg < 50) return 0;
+            const diff = dists.reduce((a, b) => a + Math.abs(b - avg), 0) / dists.length;
+            let acc = 100 - (diff / avg * 170);
+            const gap = Math.sqrt((points[0].x - points[points.length-1].x)**2 + (points[0].y - points[points.length-1].y)**2);
+            if (gap > 70) acc -= (gap / 5);
+            return Math.max(0, acc).toFixed(1);
+        }
+
+        function draw() {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.2)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            if (points.length > 1) {
+                const s = parseFloat(getScore());
+                ctx.strokeStyle = `hsl(${s * 1.2}, 100%, 50%)`;
+                ctx.lineWidth = 10; ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(points[0].x, points[0].y);
+                points.forEach(p => ctx.lineTo(p.x, p.y));
+                ctx.stroke();
+                scoreEl.innerText = s + "%";
+                scoreEl.style.color = ctx.strokeStyle;
+            }
+            requestAnimationFrame(draw);
+        }
+
+        // פונקציות התחלה, תנועה וסיום
+        function startDrawing(e) {
+            points = [];
+            drawing = true;
+            newRecordMsg.classList.remove('show-msg');
+            const pos = getPos(e);
+            points.push(pos);
+        }
+
+        function moveDrawing(e) {
+            if (!drawing) return;
+            e.preventDefault(); // מונע גלילה בטלפון
+            const pos = getPos(e);
+            points.push(pos);
+        }
+
+        function endDrawing() {
+            if (!drawing) return;
+            drawing = false;
+            const final = parseFloat(getScore());
+            if (final > parseFloat(currentRecord) && final > 0) {
+                currentRecord = final;
+                localStorage.setItem('MY_ULTIMATE_RECORD', final);
+                hsEl.innerText = final.toFixed(1) + "%";
+                newRecordMsg.classList.add('show-msg');
+                setTimeout(() => newRecordMsg.classList.remove('show-msg'), 2000);
+            }
+        }
+
+        function getPos(e) {
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            return { x: clientX, y: clientY };
+        }
+
+        // מאזינים לעכבר
+        canvas.addEventListener('mousedown', startDrawing);
+        window.addEventListener('mousemove', moveDrawing);
+        window.addEventListener('mouseup', endDrawing);
+
+        // מאזינים למגע (טאץ')
+        canvas.addEventListener('touchstart', startDrawing, {passive: false});
+        window.addEventListener('touchmove', moveDrawing, {passive: false});
+        window.addEventListener('touchend', endDrawing);
+
+        window.onresize = resize;
+        draw();
+    </script>
+</body>
+</html>

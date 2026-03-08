@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>גודלו של היקום 🪐</title>
+    <style>
+        body {
+            margin: 0;
+            background-color: #050505;
+            color: white;
+            font-family: sans-serif;
+            overflow-y: hidden; /* מבטל גלילה למטה */
+            overflow-x: scroll; /* מאפשר גלילה ימינה-שמאלה */
+            display: flex;
+            align-items: center;
+            height: 100vh;
+            white-space: nowrap; /* גורם לכל האלמנטים לעמוד בשורה אחת */
+        }
+
+        /* סרגל התקדמות קטן למעלה */
+        .header {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 100;
+        }
+
+        .back-btn {
+            color: white;
+            text-decoration: none;
+            background: rgba(255,255,255,0.1);
+            padding: 10px 20px;
+            border-radius: 30px;
+            border: 1px solid white;
+        }
+
+        .object {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 0 200px;
+            transition: transform 0.3s;
+        }
+
+        .object img {
+            border-radius: 50%;
+            box-shadow: 0 0 50px rgba(255,255,255,0.1);
+        }
+
+        .name { font-size: 2rem; margin-top: 20px; font-weight: bold; }
+        .size { color: #888; font-size: 1.2rem; }
+
+        /* הגדרת גדלים שונים לפי אובייקטים */
+        .human { width: 100px; height: 100px; background: #ffccbc; border-radius: 50%; }
+        .earth { width: 400px; height: 400px; background: radial-gradient(circle, #2980b9, #2c3e50); }
+        .jupiter { width: 800px; height: 800px; background: radial-gradient(circle, #e67e22, #d35400); }
+        .sun { width: 1500px; height: 1500px; background: radial-gradient(circle, #f1c40f, #f39c12); box-shadow: 0 0 100px #f1c40f !important; }
+
+        .hint {
+            position: fixed;
+            bottom: 20px;
+            width: 100%;
+            text-align: center;
+            color: #444;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <a href="index.html" class="back-btn">🏠 חזרה לכדור הארץ</a>
+    </div>
+
+    <div class="hint">גלול ימינה כדי לראות כמה אנחנו קטנים... ➔</div>
+
+    <div class="object">
+        <div class="human"></div>
+        <div class="name">בן אדם</div>
+        <div class="size">1.7 מטר</div>
+    </div>
+
+    <div class="object">
+        <div class="earth"></div>
+        <div class="name">כדור הארץ</div>
+        <div class="size">12,742 ק"מ</div>
+    </div>
+
+    <div class="object">
+        <div class="jupiter"></div>
+        <div class="name">צדק</div>
+        <div class="size">139,820 ק"מ</div>
+    </div>
+
+    <div class="object">
+        <div class="sun"></div>
+        <div class="name">השמש</div>
+        <div class="size">1,392,700 ק"מ</div>
+    </div>
+
+    <div class="object">
+        <div style="font-size: 100px;">🌌</div>
+        <div class="name">המשך יבוא...</div>
+        <div class="size">היקום אינסופי</div>
+    </div>
+
+</body>
+</html>
